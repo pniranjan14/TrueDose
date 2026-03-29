@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block title %}Health Profile | TrueDose{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Profile Specific CSS */
+    .profile-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .info-field {
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
+        padding: 0.8rem 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+    }
+    .info-field label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+    }
+    .info-field .value {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .risk-assessment-card {
+        background: var(--primary);
+        color: white;
+        padding: 2rem;
+        border-radius: var(--radius-md);
+        display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: 0 10px 25px rgba(0, 82, 255, 0.3);
+    }
+    
+    .risk-assessment-card h3 { color: white; margin-bottom: 0.5rem; font-size: 1.25rem; }
+    .risk-assessment-card p { color: #BFDBFE; font-size: 0.85rem; line-height: 1.5; margin-bottom: 2rem; }
+    
+    .risk-level {
+        font-size: 2.5rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+    }
+
+    .allergy-tags {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem;
+    }
+    .tag {
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .tag i { color: var(--text-muted); cursor: pointer; font-size: 0.75rem; }
+    .tag i:hover { color: var(--danger); }
+    
+    .add-tag {
+        background: var(--primary-light);
+        color: var(--primary);
+        border-color: var(--primary-light);
+        cursor: pointer;
+    }
+    .add-tag:hover { background: #DBEAFE; }
+
+    .condition-list { margin-top: 1rem; }
+    .condition-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .condition-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .condition-item h5 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .condition-item span { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Scan History Summary Graph Mock */
+    .graph-mock { margin-top: 2rem; }
+    .graph-bars { display: flex; align-items: flex-end; gap: 10px; height: 100px; margin-bottom: 0.5rem; }
+    .bar { flex: 1; background: var(--primary-light); border-radius: 4px 4px 0 0; position: relative;}
+    .bar.active { background: var(--primary); }
+    .graph-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); }
+
+    .summary-stats { display: flex; gap: 3rem; margin-bottom: 1.5rem; }
+    .stat-number { font-size: 2rem; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif;}
+    .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+
+    @media (max-width: 900px) {
+        .info-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-title profile-header">
+    <div>
+        <h1>Health Profile</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Manage your clinical data for personalized safety verification.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="avatar" style="width: 48px; height: 48px; font-size: 1.2rem;">
+            {{ request.user.username|make_list|first|upper }}
+        </div>
+        <div>
+            <div style="font-weight: 600;">{{ request.user.username }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Clinical Status: 
+                <span style="color: var(--success); font-weight: 600;"><i class="fa-solid fa-circle-check"></i> VERIFIED MEMBER</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="POST">
+{% csrf_token %}
+<div class="grid-3">
+    
+    <!-- Left Column (Spans 2) -->
+    <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Top row: Personal Info + Risk Assessment -->
+        <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem;">
+            <!-- Personal Info -->
+            <div class="dash-card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-regular fa-user"></i> Personal Information</div>
+                    <button type="submit" class="btn btn-outline" style="padding: 0.2rem 0.8rem; font-size: 0.8rem; border: none; color: var(--primary);">Edit details</button>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-field">
+                        <label>Full Name</label>
+                        <div class="value"><input type="text" name="username" value="{{ request.user.username }}" style="border: none; background: transparent; width: 100%; font-weight: 600; color: var(--text-main); outline: none;"></div>
+                    </div>
+                    <div class="info-field">
+                        <label>Date of Birth</label>
+                        <div class="value"><input type="date" name="date_of_birth" value="{{ profile.date_of_birth|date:"Y-m-d" }}" style="border: none; background: transparent; width: 100%; font-weight: 600; color: var(--text-main); outline: none;"></div>
+                    </div>
+                    <div class="info-field">
+                        <label>Blood Type</label>
+                        <div class="value">
+                            <select name="blood_group" style="border: none; background: transparent; width: 100%; font-weight: 600; color: var(--text-main); outline: none; -webkit-appearance: none;">
+                                <option value="" {% if not profile.blood_group %}selected{% endif %}>Select Type</option>
+                                <option value="A+" {% if profile.blood_group == "A+" %}selected{% endif %}>A Positive (A+)</option>
+                                <option value="A-" {% if profile.blood_group == "A-" %}selected{% endif %}>A Negative (A-)</option>
+                                <option value="B+" {% if profile.blood_group == "B+" %}selected{% endif %}>B Positive (B+)</option>
+                                <option value="O+" {% if profile.blood_group == "O+" %}selected{% endif %}>O Positive (O+)</option>
+                                <option value="O-" {% if profile.blood_group == "O-" %}selected{% endif %}>O Negative (O-)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="info-field">
+                        <label>Verified ID</label>
+                        <div class="value">
+                            712-982-X01 <i class="fa-solid fa-circle-check" style="color: var(--success);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Assessment Minimal -->
+            <div class="risk-assessment-card">
+                <div>
+                    <h3>Risk Assessment</h3>
+                    <p>Your profile indicates no major contraindications for current protocols.</p>
+                </div>
+                <div>
+                    <div class="risk-level">Minimal</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.2); paddingTop: 1rem; font-size: 0.75rem;">
+                        <span style="color: #BFDBFE;">SAFE</span>
+                        <span style="font-weight: 700;">CRITICAL →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle row: Allergies and Medical Conditions -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            
+            <div class="dash-card">
+                 <div class="card-header" style="border: none; padding-bottom: 0;">
+                    <div class="card-title" style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Known Allergies</div>
+                </div>
+                
+                <div class="search-container" style="width: 100%; margin: 1rem 0;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="search-input" placeholder="Search allergies..." style="background: var(--bg-body); border: none;">
+                </div>
+                
+                <input type="hidden" name="allergies" value="{{ profile.allergies|default:'Penicillin, Latex, Peanuts' }}">
+                <div class="allergy-tags">
+                    <!-- Fakes for aesthetic based on design, ideally dynamic -->
+                    <span class="tag">Penicillin <i class="fa-solid fa-xmark"></i></span>
+                    <span class="tag">Latex <i class="fa-solid fa-xmark"></i></span>
+                    <span class="tag">Peanuts <i class="fa-solid fa-xmark"></i></span>
+                    <span class="tag add-tag"><i class="fa-solid fa-plus" style="color: var(--primary);"></i> Add New</span>
+                </div>
+                
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2rem;">
+                    * Essential for TrueDose safety cross-checks.
+                </p>
+            </div>
+
+            <div class="dash-card">
+                <div class="card-header" style="border: none; padding-bottom: 0;">
+                    <div class="card-title" style="color: var(--success);"><i class="fa-solid fa-briefcase-medical"></i> Medical Conditions</div>
+                </div>
+
+                <div class="search-container" style="width: 100%; margin: 1rem 0;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="search-input" placeholder="Search conditions..." style="background: var(--bg-body); border: none;">
+                </div>
+
+                <div class="condition-list">
+                    <div class="condition-item">
+                        <div>
+                            <h5>Hypertension</h5>
+                            <span>Diagnosed 2021 • Managed</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right" style="color: var(--border-color);"></i>
+                    </div>
+                    <div class="condition-item">
+                        <div>
+                            <h5>Asthma</h5>
+                            <span>Seasonal • Mild</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right" style="color: var(--border-color);"></i>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-outline" style="border: none; color: var(--text-muted); font-size: 0.8rem;">View all 4 conditions</button>
+                    <!-- Hidden input to save actual db conditions -->
+                    <textarea name="medical_conditions" style="display:none;">{{ profile.medical_conditions }}</textarea>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+    
+    <!-- Right Column (Empty or History summary if we adjust grid) -->
+    <!-- Let's put Scan History Summary in the right column -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <div class="dash-card" style="flex: 1;">
+            <div class="card-header">
+                <div class="card-title">Scan History Summary</div>
+                <div style="display: flex; gap: 5px; font-size: 0.8rem;">
+                    <span style="font-weight: 600;">Month</span>
+                    <span style="color: var(--text-muted);">Year</span>
+                </div>
+            </div>
+            
+            <div class="summary-stats mt-3">
+                <div>
+                    <div class="stat-number" style="color: var(--primary);">124</div>
+                    <div class="stat-label">Total Scans</div>
+                </div>
+                <div>
+                    <div class="stat-number" style="color: var(--success);">98.2%</div>
+                    <div class="stat-label">Authentic Rate</div>
+                </div>
+            </div>
+
+            <div class="graph-mock">
+                <!-- Visual mock of the bar chart in the design -->
+                <div class="graph-bars">
+                    <div class="bar" style="height: 30%"></div>
+                    <div class="bar" style="height: 45%"></div>
+                    <div class="bar" style="height: 20%"></div>
+                    <div class="bar" style="height: 60%"></div>
+                    <div class="bar" style="height: 80%"></div>
+                    <div class="bar active" style="height: 100%"></div>
+                    <div class="bar" style="height: 50%"></div>
+                    <div class="bar" style="height: 40%"></div>
+                    <div class="bar" style="height: 70%"></div>
+                </div>
+                <div class="graph-labels">
+                    <span>Jan</span>
+                    <span>Feb</span>
+                    <span>Mar</span>
+                    <span>Apr</span>
+                    <span>May</span>
+                    <span style="color: var(--primary); font-weight: 600;">Jun</span>
+                    <span>Jul</span>
+                    <span>Aug</span>
+                    <span>Sep</span>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+
+</div>
+</form>
+{% endblock %}

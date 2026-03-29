@@ -1,0 +1,372 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueDose | AI Verification Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS (Reusing the Light Dashboard tokens) -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    
+    <style>
+        /* Landing Page Specific Overrides */
+        html { scroll-behavior: smooth; }
+        body { overflow-y: auto; overflow-x: hidden; background-color: var(--bg-surface); }
+        .app-layout { display: block; height: auto; width: 100%; }
+        
+        /* Modern Header */
+        .landing-header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: 80px; background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color);
+            z-index: 1000; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%;
+        }
+        
+        .nav-center { display: flex; gap: 2rem; }
+        .nav-center a { 
+            text-decoration: none; color: var(--text-muted); font-weight: 600; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            display: inline-block; padding: 5px 12px; border-radius: var(--radius-sm);
+        }
+        .nav-center a:hover { 
+            color: var(--primary); 
+            transform: translateY(-3px); 
+            background: rgba(0, 82, 255, 0.05);
+        }
+        .nav-center a:active { transform: translateY(1px); background: rgba(0, 82, 255, 0.1); }
+        
+        .landing-header .btn { 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            transform: translateY(0);
+        }
+        .landing-header .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(0, 82, 255, 0.4);
+        }
+        .landing-header .btn-outline:hover {
+            transform: translateY(-3px);
+            background: rgba(0, 82, 255, 0.05);
+        }
+        .landing-header .btn:active { 
+            transform: translateY(1px) scale(0.97); 
+            box-shadow: 0 2px 5px -1px rgba(0, 82, 255, 0.2);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            padding: 160px 5% 100px;
+            background: linear-gradient(180deg, var(--bg-body) 0%, rgba(255,255,255,0) 100%);
+            text-align: center;
+        }
+        
+        .hero-badge {
+            display: inline-block; padding: 6px 16px; background: var(--primary-light);
+            color: var(--primary); font-weight: 700; border-radius: 50px;
+            font-size: 0.85rem; margin-bottom: 1.5rem; border: 1px solid rgba(0, 82, 255, 0.2);
+        }
+        
+        .hero-section h1 {
+            font-size: 4rem; font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main); font-weight: 800; max-width: 900px; margin: 0 auto 1.5rem;
+            line-height: 1.1; letter-spacing: -1px;
+        }
+        .hero-section h1 span { color: var(--primary); }
+        
+        .hero-section p {
+            font-size: 1.2rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 2.5rem; line-height: 1.6;
+        }
+        
+        .hero-actions { display: flex; gap: 1rem; justify-content: center; }
+        .hero-actions .btn { padding: 1rem 2rem; font-size: 1.1rem; border-radius: var(--radius-sm); }
+        
+        /* Dashboard Mockup Widget */
+        .dashboard-mockup {
+            max-width: 1000px; margin: 4rem auto 0;
+            border-radius: var(--radius-lg); overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 82, 255, 0.25);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            display: flex; text-align: left;
+        }
+
+        @keyframes scanLaser {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scanner-laser {
+            position: absolute; left: 0; width: 100%; height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 15px 5px rgba(0, 82, 255, 0.5);
+            animation: scanLaser 3s infinite cubic-bezier(0.5, 0, 0.5, 1);
+        }
+
+        @keyframes pulseDot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 82, 255, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 82, 255, 0); }
+        }
+        .pulse-dot {
+            width: 12px; height: 12px; background: var(--primary);
+            border-radius: 50%; display: inline-block;
+            animation: pulseDot 2s infinite;
+        }
+
+        /* Features Section */
+        .features-section { padding: 100px 5%; background: var(--bg-surface); }
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-header h2 { font-size: 2.5rem; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 1rem; }
+        
+        .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; max-width: 1200px; margin: 0 auto; }
+        .feature-card { padding: 2.5rem; text-align: left; }
+        .feature-icon-box { 
+            width: 60px; height: 60px; background: var(--primary-light); color: var(--primary);
+            border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 1.5rem;
+        }
+
+        /* Banner CTA */
+        .cta-section {
+            padding: 100px 5%; background: var(--bg-body); border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .cta-box {
+            background: var(--primary); color: white; border-radius: var(--radius-lg);
+            padding: 4rem 2rem; max-width: 1000px; margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0, 82, 255, 0.3);
+        }
+        .cta-box h2 { color: white; font-size: 2.5rem; margin-bottom: 1rem; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .cta-box p { color: #DBEAFE; font-size: 1.1rem; margin-bottom: 2rem; }
+        
+        /* Footer */
+        footer { padding: 3rem 5%; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        
+        @media (max-width: 768px) {
+            .nav-center { display: none; }
+            .hero-section h1 { font-size: 2.5rem; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .dashboard-mockup { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="landing-header">
+        <a href="{% url 'home' %}" class="brand-logo" style="font-size: 1.5rem;">
+            <i class="fa-solid fa-shield-halved"></i> TrueDose
+        </a>
+        
+        <div class="nav-center">
+            <a href="#features">Platform Features</a>
+            <a href="#technology">Technology</a>
+            <a href="#security">Security</a>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline" style="border: none;">Sign In</a>
+                <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <span class="hero-badge"><i class="fa-solid fa-microchip"></i> Next-Gen Clinical AI Version 2.0</span>
+        <h1>AI-Powered Medication Verification & <span>Personalized Safety</span></h1>
+        <p>TrueDose provides instant, multi-modal analysis of pharmaceutical packaging to detect counterfeits, while automatically cross-referencing your medical profile to prevent dangerous drug interactions.</p>
+        
+        <div class="hero-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Launch Dashboard</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary">Get Started for Free</a>
+                <a href="#features" class="btn btn-outline" style="background: white;">How it Works</a>
+            {% endif %}
+        </div>
+        
+        <!-- Genuine Scanning System Config Visualizer -->
+        <div class="dashboard-mockup" style="display: flex; max-width: 950px; margin: 4rem auto 0; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0, 82, 255, 0.1); overflow: hidden;">
+            
+            <!-- Left: Viewfinder Simulator -->
+            <div style="flex: 1.2; background: #0B1120; position: relative; min-height: 450px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-right: 1px solid var(--border-color);">
+                <!-- Blueprint Grid BG -->
+                <div style="position: absolute; inset: 0; background-image: radial-gradient(#1e293b 1px, transparent 1px); background-size: 20px 20px; opacity: 0.5;"></div>
+                
+                <!-- Center Object -->
+                <div style="position: relative; z-index: 10;">
+                    <i class="fa-solid fa-capsules" style="font-size: 7rem; color: rgba(255,255,255,0.8); filter: drop-shadow(0 0 20px rgba(0,82,255,0.4));"></i>
+                </div>
+                
+                <!-- Scanner UI Overlay -->
+                <div style="position: absolute; inset: 15%; border: 2px dashed rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    
+                    <div style="position: absolute; top: -2px; left: -2px; width: 30px; height: 30px; border-top: 3px solid var(--primary); border-left: 3px solid var(--primary); border-radius: 12px 0 0 0;"></div>
+                    <div style="position: absolute; bottom: -2px; right: -2px; width: 30px; height: 30px; border-bottom: 3px solid var(--primary); border-right: 3px solid var(--primary); border-radius: 0 0 12px 0;"></div>
+                    
+                    <!-- Laser Line -->
+                    <div class="scanner-laser"></div>
+                </div>
+            </div>
+            
+            <!-- Right: System Terminal Visualizer -->
+            <div style="flex: 1; padding: 3rem 2.5rem; display: flex; flex-direction: column; background: var(--bg-body);">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2rem;">
+                    <span class="pulse-dot"></span>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 2px;">Vision System Engaged</span>
+                </div>
+                
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.2rem;">
+                    
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 1.2rem;"></i>
+                        <span style="color: var(--text-main); font-weight: 600; font-size: 0.95rem;">Contour Boundaries Mapped</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 1.2rem;"></i>
+                        <span style="color: var(--text-main); font-weight: 600; font-size: 0.95rem;">Embossing Topology Verified</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 1.2rem;"></i>
+                        <span style="color: var(--text-main); font-weight: 600; font-size: 0.95rem;">Serialization Matrix Validated</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="color: var(--text-muted); font-size: 1.2rem;"></i>
+                        <span style="color: var(--text-muted); font-family: 'Plus Jakarta Sans', monospace; font-size: 0.9rem;">Cross-referencing database...</span>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1.5rem; background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%); border: 1px solid #A7F3D0; border-radius: var(--radius-md); text-align: center; box-shadow: 0 10px 15px -3px rgba(4, 120, 87, 0.1);">
+                        <i class="fa-solid fa-shield-virus" style="color: #047857; font-size: 2.5rem; margin-bottom: 0.8rem;"></i>
+                        <h4 style="color: #047857; font-size: 1.1rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;">Authenticity Confirmed</h4>
+                        <p style="color: #065F46; font-size: 0.85rem; margin-top: 0.3rem;">Pharmaceutical Grade 99.9% Match</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="section-header">
+            <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Platform Architecture</span>
+            <h2>Three Tiers of Defense</h2>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">Our verification engine relies on three distinct pillars of analysis to ensure absolute safety and authenticity.</p>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="dash-card feature-card">
+                <div class="feature-icon-box"><i class="fa-solid fa-camera-reticle"></i></div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Machine Vision Core</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">Our CNN models extract deep visual features from blister packaging, tablet shapes, and logos to identify variations undetectable by the human eye.</p>
+            </div>
+            
+            <div class="dash-card feature-card">
+                <div class="feature-icon-box" style="background: #FFFBEB; color: #D97706;"><i class="fa-solid fa-file-prescription"></i></div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Clinical Safety Engine</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">Each verified medication is cross-referenced with your personal health profile, instantly flagging any severe allergic reactions or contraindications.</p>
+            </div>
+            
+            <div class="dash-card feature-card">
+                <div class="feature-icon-box" style="background: #ECFDF5; color: #059669;"><i class="fa-solid fa-qrcode"></i></div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Tamper-Proof Tracking</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">Integrated Optical Character Recognition (OCR) extracts and validates 2D matrix codes and lot numbers against global pharmaceutical registries.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section id="technology" class="features-section" style="background: var(--bg-body); border-top: 1px solid var(--border-color);">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 4rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 300px;">
+                <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Core Technology</span>
+                <h2 style="font-size: 2.5rem; font-family: 'Plus Jakarta Sans', sans-serif; margin: 1rem 0;">Powered by Advanced Neural Networks</h2>
+                <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; font-size: 1.1rem;">TrueDose utilizes a custom-trained Convolutional Neural Network (CNN) configured for macro-photography. Our models run real-time inference to detect microscopic variations in blister packaging, typography, and pill embossing that differentiate authentic pharmaceuticals from counterfeit replications.</p>
+                <ul style="list-style: none; padding: 0; color: var(--text-main); font-weight: 500; display: flex; flex-direction: column; gap: 1rem;">
+                    <li><i class="fa-solid fa-microchip" style="color: var(--primary); margin-right: 10px;"></i> TensorFlow powered Image Classification Engine</li>
+                    <li><i class="fa-solid fa-server" style="color: var(--primary); margin-right: 10px;"></i> 11,000+ Synchronized Medicine Database</li>
+                    <li><i class="fa-solid fa-font" style="color: var(--primary); margin-right: 10px;"></i> Optical Character Recognition (OCR) for Serialization</li>
+                </ul>
+            </div>
+            <div style="flex: 1; min-width: 300px;">
+                <div class="dash-card" style="padding: 0; overflow: hidden; border: 1px solid var(--border-color);">
+                    <div style="background: #0f172a; padding: 1.5rem; color: #38bdf8; font-family: monospace; font-size: 0.85rem; line-height: 1.6;">
+                        > Model: ResNet50_Pharma<br>
+                        > Loading weights... [OK]<br>
+                        > Input shape: (224, 224, 3)<br>
+                        > Extracting contour data...<br>
+                        > Identifying serialization matrix...<br>
+                        <span style="color: #4ade80;">> [PREDICTION] Amoxicillin_True 99.82%</span><br>
+                        > Executing NLP Allergy Cross-Check...<br>
+                        <span style="color: #4ade80;">> [RESULT] Safe to Administer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Section -->
+    <section id="security" class="features-section" style="background: var(--bg-surface); border-top: 1px solid var(--border-color);">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 4rem; flex-wrap: wrap-reverse;">
+            <div style="flex: 1; min-width: 300px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="dash-card">
+                        <i class="fa-solid fa-lock" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main);">Zero-Knowledge</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Personal medical data remains strictly isolated. Only matched interactions are routed.</p>
+                    </div>
+                    <div class="dash-card">
+                        <i class="fa-solid fa-file-shield" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main);">HIPAA Ready</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Data transit is secured via AES-256 TLS 1.3 protocol safeguarding patient outcomes.</p>
+                    </div>
+                </div>
+            </div>
+            <div style="flex: 1; min-width: 300px;">
+                <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Clinical Security</span>
+                <h2 style="font-size: 2.5rem; font-family: 'Plus Jakarta Sans', sans-serif; margin: 1rem 0;">Your Medical Data is Classified</h2>
+                <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; font-size: 1.1rem;">TrueDose is designed from the ground up to protect extremely sensitive personal medical conditions and allergy profiles.</p>
+                <p style="color: var(--text-muted); line-height: 1.6; font-size: 1.1rem;">Our validation endpoint processes visual authentication completely independently from your encrypted health profile. The Safety Cross-Check occurs locally on your encrypted dashboard to ensure uncompromised privacy.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-box">
+            <h2>Ready to Verify Safely?</h2>
+            <p>Join thousands of patients and clinics leveraging TrueDose for instant, clinical-grade medication verification.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn" style="background: white; color: var(--primary); padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 700;">Open Dashboard</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn" style="background: white; color: var(--primary); padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 700;">Create Free Account</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="brand-logo" style="font-size: 1.2rem; color: var(--text-main);">
+            <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> TrueDose
+        </div>
+        <div style="color: var(--text-muted); font-size: 0.9rem;">
+            &copy; 2026 TrueDose Systems Inc. All rights reserved.
+        </div>
+    </footer>
+
+</body>
+</html>

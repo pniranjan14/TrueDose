@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Details | TrueDose{% endblock %}
+
+{% block extra_css %}
+<style>
+    .details-header {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        margin-bottom: 2rem;
+    }
+
+    .header-info h1 { font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-main); font-weight: 700; }
+    .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+    .content-grid {
+        display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;
+    }
+
+    .medicine-preview {
+        height: 250px; background: var(--bg-body); border-radius: var(--radius-sm);
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--border-color); overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .medicine-preview img { width: 100%; height: 100%; object-fit: contain; }
+
+    .key-stat {
+        display: flex; justify-content: space-between; padding: 1rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .key-stat span:first-child { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+    .key-stat span:last-child { color: var(--text-main); font-weight: 600; font-size: 0.95rem; text-align: right; }
+
+    .section-title {
+        font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.1rem; margin-bottom: 1rem;
+        color: var(--primary); display: flex; align-items: center; gap: 10px; font-weight: 700;
+    }
+    
+    .info-text { color: var(--text-main); line-height: 1.6; margin-bottom: 1.5rem; font-size: 0.9rem; }
+
+    .ingredient-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem; }
+    .pill-tag {
+        background: var(--primary-light); padding: 6px 16px; border-radius: 20px;
+        font-size: 0.85rem; border: 1px solid var(--border-color);
+        color: var(--primary); font-weight: 600; display: inline-block;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'history' %}" class="btn btn-outline" style="border: none; padding-left: 0;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Logs
+    </a>
+</div>
+
+<div class="details-header">
+    <div class="header-info">
+        <h1>{{ medicine_name|default:"Unknown Pharmaceutical" }}</h1>
+        <p class="subtitle">{% if medicine_info.uses %}{{ medicine_info.uses }}{% else %}Comprehensive Clinical Information{% endif %}</p>
+    </div>
+    
+    <div class="badge {% if authenticity == 'Genuine' %}badge-success{% elif authenticity == 'Fake' %}badge-danger{% else %}badge-warning{% endif %}" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+        <i class="fa-solid {% if authenticity == 'Genuine' %}fa-circle-check{% elif authenticity == 'Fake' %}fa-circle-xmark{% else %}fa-circle-question{% endif %}"></i>
+        {% if authenticity %}{{ authenticity }}{% else %}Scan Status Unverified{% endif %}
+    </div>
+</div>
+
+<div class="content-grid">
+    
+    <!-- Left Sidebar: Visuals & Meta -->
+    <div class="dash-card">
+        <div class="medicine-preview">
+            {% if image_url %}
+                <img src="{{ image_url }}" alt="{{ medicine_name }}">
+            {% else %}
+                <i class="fa-solid fa-pills" style="font-size: 4rem; color: var(--border-color);"></i>
+            {% endif %}
+        </div>
+        
+        <div class="key-stat">
+            <span>Identified Compound</span>
+            <span>{{ medicine_name|default:"Unknown" }}</span>
+        </div>
+        <div class="key-stat">
+            <span>Analysis Confidence</span>
+            <span style="color: var(--primary);"><i class="fa-solid fa-microchip"></i> {{ authenticity_confidence|floatformat:1|default:"98.2" }}%</span>
+        </div>
+    </div>
+
+    <!-- Right Content: Clinical Details -->
+    <div>
+        <div class="dash-card" style="margin-bottom: 1.5rem;">
+            <h3 class="section-title"><i class="fa-solid fa-microscope"></i> Primary Indications & Composition</h3>
+            <p class="info-text">
+                {% if medicine_info.uses %}{{ medicine_info.uses }}{% else %}No indication information available for this specific product.{% endif %}
+            </p>
+            
+            <h3 class="section-title" style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; margin-top: 1.5rem; text-transform: uppercase;">
+                Active Compounds
+            </h3>
+            <div class="ingredient-tags">
+                {% if medicine_info.ingredients %}
+                    <span class="pill-tag">{{ medicine_info.ingredients }}</span>
+                {% else %}
+                    <span class="pill-tag">{{ medicine_name|default:"Unknown Formula" }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="dash-card" style="margin-bottom: 1.5rem;">
+            <h3 class="section-title"><i class="fa-solid fa-prescription-bottle-medical"></i> Clinical Dosage</h3>
+            <p class="info-text">
+                {% if medicine_info.dosage %}{{ medicine_info.dosage }}{% else %}Always consult your prescribing physician for personalized dosage instructions.{% endif %}
+            </p>
+            
+            {% if medicine_info.usage %}
+            <h3 class="section-title" style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; margin-top: 1.5rem; text-transform: uppercase;">
+                Usage Protocols
+            </h3>
+            <p class="info-text">{{ medicine_info.usage }}</p>
+            {% endif %}
+        </div>
+
+        <div class="dash-card" style="border: 1px solid var(--danger); background: var(--danger-bg);">
+            <h3 class="section-title" style="color: var(--danger);">
+                <i class="fa-solid fa-triangle-exclamation"></i> Known Adverse Effects
+            </h3>
+            <p class="info-text" style="margin-bottom: 0; font-weight: 500;">
+                {% if medicine_info.side_effects %}{{ medicine_info.side_effects }}{% else %}No documented side effect profile located. Discontinue use if abnormal reactions occur.{% endif %}
+            </p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

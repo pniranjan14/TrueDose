@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | TrueDose{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome-header {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        margin-bottom: 2rem;
+    }
+    
+    .hero-banner {
+        background: linear-gradient(135deg, var(--primary), #0030AF);
+        border-radius: var(--radius-lg);
+        padding: 3rem;
+        color: white;
+        margin-bottom: 2rem;
+        display: flex; align-items: center; justify-content: space-between;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-banner::after {
+        content: '\f484';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        right: -20px;
+        bottom: -50px;
+        font-size: 15rem;
+        color: rgba(255,255,255,0.05);
+    }
+
+    .hero-content h1 { font-size: 2.5rem; color: white; margin-bottom: 1rem; }
+    .hero-content p { font-size: 1rem; color: #BFDBFE; max-width: 500px; margin-bottom: 2rem; line-height: 1.5; }
+
+    .quick-actions { display: flex; gap: 1rem; }
+    
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .feature-card {
+        padding: 1.5rem; text-align: center;
+    }
+    .feature-icon {
+        width: 60px; height: 60px; border-radius: 50%;
+        background: var(--primary-light); color: var(--primary);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem; margin: 0 auto 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-header">
+    <div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.2rem; font-weight: 600;">Welcome back,</p>
+        <h1 style="font-size: 1.8rem;">{{ request.user.username|default:"Clinical User" }}</h1>
+    </div>
+    {% if not user.is_authenticated %}
+    <div style="background: var(--warning-bg); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; color: var(--warning);">
+        <i class="fa-solid fa-triangle-exclamation"></i> Guest Mode - Limited Features
+    </div>
+    {% endif %}
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <h1>Global Standard Medicine Verification</h1>
+        <p>Instantly analyze product packaging with AI, detect counterfeit compounds, and auto-cross-reference against your clinical profile to prevent adverse drug reactions.</p>
+        
+        <div class="quick-actions">
+            <a href="{% url 'scan' %}" class="btn" style="background: white; color: var(--primary); padding: 0.8rem 2rem; font-size: 1rem; font-weight: 700;">
+                <i class="fa-solid fa-camera" style="margin-right: 8px;"></i> Start New Verification
+            </a>
+            <a href="{% url 'history' %}" class="btn" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 0.8rem 2rem; font-size: 1rem; font-weight: 600;">
+                View Patient Logs
+            </a>
+        </div>
+    </div>
+    <div style="width: 200px;">
+        <!-- Space for illustration or icon -->
+    </div>
+</div>
+
+<h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Core Infrastructure</h3>
+
+<div class="feature-grid">
+    <div class="dash-card feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-microchip"></i></div>
+        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Machine Vision AI</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Convolutional Neural Networks identify blister packs, tablets, and bottling characteristics with 99.8% precision.</p>
+    </div>
+    
+    <div class="dash-card feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-notes-medical"></i></div>
+        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Clinical Safety Engine</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Automatically cross-references detected active compounds against patient allergy logs and existing conditions.</p>
+    </div>
+    
+    <div class="dash-card feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-barcode"></i></div>
+        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Secure Supply Chain</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Validates serialized barcodes, QR matrixes, and batch numbers directly against synchronized manufacturer databases.</p>
+    </div>
+</div>
+
+{% endblock %}

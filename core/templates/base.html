@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TrueDose | Verification Dashboard{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="app-layout">
+        
+        <!-- Left Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="{% url 'home' %}" class="brand-logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>TrueDose</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-content">
+                <ul class="sidebar-menu">
+                    <li>
+                        <div style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; padding-left: 1rem;">Clinical Tools</div>
+                    </li>
+                    <li>
+                        <a href="{% url 'scan' %}" class="menu-link {% if request.resolver_match.url_name == 'scan' %}active{% endif %}">
+                            <i class="fa-solid fa-camera-rotate"></i>
+                            <span>Verification Tool</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'history' %}" class="menu-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            <span>Verified Logs</span>
+                        </a>
+                    </li>
+                    <li style="margin-top: 2rem;">
+                        <div style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; padding-left: 1rem;">Personal Safety</div>
+                    </li>
+                    <li>
+                        <a href="{% url 'profile' %}" class="menu-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                            <i class="fa-regular fa-id-card"></i>
+                            <span>Health Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'risk_assessment' %}" class="menu-link {% if request.resolver_match.url_name == 'risk_assessment' %}active{% endif %}">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                            <span>Risk Assessment</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div style="margin-top: 2rem;">
+                    <a href="{% url 'scan' %}" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-solid fa-bolt"></i> Quick Scan
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            
+            <!-- Top Navigation -->
+            <header class="top-nav">
+                
+                <div class="nav-links">
+                    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+                    <a href="{% url 'scan' %}" class="{% if request.resolver_match.url_name in 'scan,result' %}active{% endif %}">Verify</a>
+                    <a href="{% url 'medicine_details' %}" class="{% if request.resolver_match.url_name == 'medicine_details' %}active{% endif %}">Encyclopedia</a>
+                    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile</a>
+                </div>
+
+                <div class="top-actions">
+                    <div class="search-container">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" class="search-input" placeholder="Search Encyclopedia...">
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                        <div class="user-profile">
+                            <i class="fa-regular fa-bell" style="color: var(--text-muted); font-size: 1.2rem; margin-right: 10px; cursor: pointer;"></i>
+                            <div class="avatar">
+                                {{ user.username|make_list|first|upper }}
+                            </div>
+                            <div class="user-info">
+                                <span class="user-name">{{ user.username }}</span>
+                                <span class="user-role">Verified Patient</span>
+                            </div>
+                            <a href="{% url 'logout' %}" style="color: var(--text-muted); margin-left: 10px;" title="Logout">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="user-profile">
+                            <a href="{% url 'login' %}" class="btn btn-outline" style="padding: 0.4rem 1rem;">Login</a>
+                            <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 0.4rem 1rem;">Register</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Django Messages Container (Styled as subtle dashboard alerts) -->
+                {% if messages %}
+                    <div style="margin-bottom: 1.5rem;">
+                        {% for message in messages %}
+                            <div class="badge badge-primary" style="padding: 0.75rem 1rem; width: 100%; justify-content: flex-start; margin-bottom: 0.5rem; font-size: 0.85rem; border-radius: var(--radius-sm);">
+                                <i class="fa-solid fa-circle-info margin-right: 8px;"></i> {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                {% block content %}
+                <!-- Dynamic Content Replaced Here -->
+                {% endblock %}
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Any global dashboard scripts can run here
+    </script>
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
