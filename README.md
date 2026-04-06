@@ -53,7 +53,7 @@ Access detailed information for thousands of medicines, including:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/truedose.git
+   git clone https://github.com/pniranjan14/truedose.git
    cd truedose
    ```
 
@@ -91,3 +91,11 @@ Access detailed information for thousands of medicines, including:
 
 ## 🛡️ Disclaimer
 *TrueDose is an AI-assisted tool meant for informational purposes. It is not a replacement for professional medical advice or official regulatory verification systems. Always consult with a licensed healthcare provider before starting new medications.*
+
+## 👨‍💻 Created By
+
+**P Niranjan**
+
+- 🌐 [Portfolio](https://niranjan-portfolio-gold.vercel.app/)
+- 🐙 [GitHub](https://github.com/pniranjan14)
+- 💼 [LinkedIn](https://www.linkedin.com/in/pniranjannn/)
